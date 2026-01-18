@@ -5,9 +5,11 @@ import com.example.task.entity.TaskMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.apache.rocketmq.client.producer.DefaultMQProducer;
+import org.apache.rocketmq.common.message.Message;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
@@ -22,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor
 public class TaskService {
 
-    private final RocketMQTemplate rocketMQTemplate;
+    private final DefaultMQProducer rocketMQProducer;
     private final ObjectMapper objectMapper;
 
     // TODO: Replace with database repository
@@ -59,14 +61,21 @@ public class TaskService {
      * Send task to RocketMQ
      */
     public void sendToQueue(Task task) {
-        TaskMessage message = TaskMessage.fromTask(task);
+        TaskMessage taskMessage = TaskMessage.fromTask(task);
 
         try {
-            // TODO: Convert to JSON string
-            String messageJson = objectMapper.writeValueAsString(message);
+            // 1. Convert message to JSON
+            String messageJson = objectMapper.writeValueAsString(taskMessage);
 
-            // Send to RocketMQ
-            rocketMQTemplate.syncSend("task-topic:message", messageJson);
+            // 2. Create RocketMQ message
+            Message message = new Message(
+                    "task-topic",      // Topic
+                    "*",                // Tag (all)
+                    messageJson.getBytes(StandardCharsets.UTF_8)
+            );
+
+            // 3. Send message using official SDK
+            rocketMQProducer.send(message);
 
             log.info("Task sent to queue: taskId={}", task.getId());
         } catch (Exception e) {

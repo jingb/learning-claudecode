@@ -1,23 +1,59 @@
 package com.example.task.config;
 
+import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.rocketmq.client.producer.DefaultMQProducer;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.messaging.converter.MappingJackson2MessageConverter;
-import org.springframework.messaging.converter.MessageConverter;
 
 /**
- * RocketMQ Configuration
+ * RocketMQ Producer Configuration
+ * Uses official RocketMQ SDK (no Spring abstractions)
  */
+@Slf4j
 @Configuration
 public class RocketMQConfig {
 
+    @Value("${rocketmq.name-server}")
+    private String nameServer;
+
+    @Value("${rocketmq.producer.group:task-producer-group}")
+    private String producerGroup;
+
+    private DefaultMQProducer producer;
+
     /**
-     * JSON message converter for RocketMQ template
+     * Create and start RocketMQ producer
      */
-    // Uncomment if you need custom message conversion
-    // @Bean
-    // public MessageConverter messageConverter(ObjectMapper objectMapper) {
-    //     MappingJackson2MessageConverter converter = new MappingJackson2MessageConverter();
-    //     converter.setObjectMapper(objectMapper);
-    //     return converter;
-    // }
+    @Bean
+    public DefaultMQProducer rocketMQProducer() throws Exception {
+        log.info("Initializing RocketMQ producer: group={}, nameserver={}", producerGroup, nameServer);
+
+        // 1. Create producer instance
+        producer = new DefaultMQProducer(producerGroup);
+
+        // 2. Configure name server address
+        producer.setNamesrvAddr(nameServer);
+
+        // 3. Start producer
+        producer.start();
+
+        log.info("RocketMQ producer started successfully");
+
+        return producer;
+    }
+
+    /**
+     * Shutdown producer gracefully
+     */
+    @PreDestroy
+    public void shutdown() {
+        log.info("Shutting down RocketMQ producer...");
+
+        if (producer != null) {
+            producer.shutdown();
+            log.info("RocketMQ producer shut down successfully");
+        }
+    }
 }
