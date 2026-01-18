@@ -1,7 +1,7 @@
 package com.example.task.consumer;
 
 import com.example.task.entity.TaskMessage;
-import com.example.task.service.TaskExecutor;
+import com.example.task.service.TaskExecutionService;
 import com.example.task.service.TaskService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
@@ -46,14 +46,14 @@ public class TaskConsumer {
     private int consumeThreadMax;
 
     private final TaskService taskService;
-    private final TaskExecutor taskExecutor;
+    private final TaskExecutionService taskExecutionService;
     private final ObjectMapper objectMapper;
 
     private DefaultMQPushConsumer consumer;
 
-    public TaskConsumer(TaskService taskService, TaskExecutor taskExecutor, ObjectMapper objectMapper) {
+    public TaskConsumer(TaskService taskService, TaskExecutionService taskExecutionService, ObjectMapper objectMapper) {
         this.taskService = taskService;
-        this.taskExecutor = taskExecutor;
+        this.taskExecutionService = taskExecutionService;
         this.objectMapper = objectMapper;
     }
 
@@ -143,7 +143,7 @@ public class TaskConsumer {
             }
 
             // 4. Execute task (this may take time!)
-            var result = taskExecutor.execute(task);
+            var result = taskExecutionService.execute(task);
 
             // 5. Mark task as SUCCESS
             taskService.markAsSuccess(taskId, result);

@@ -80,6 +80,31 @@ services:
       timeout: 5s
       retries: 5
 
+  # Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: task-app
+    ports:
+      - 8080:8080
+    environment:
+      - ROCKETMQ_NAME_SERVER=namesrv:9876
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      namesrv:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+    networks:
+      - rocketmq-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/tasks"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
 networks:
   rocketmq-network:
     driver: bridge

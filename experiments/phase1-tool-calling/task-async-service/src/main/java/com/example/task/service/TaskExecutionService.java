@@ -15,7 +15,7 @@ import java.util.Random;
  */
 @Slf4j
 @Component
-public class TaskExecutor {
+public class TaskExecutionService {
 
     private final Random random = new Random();
 
