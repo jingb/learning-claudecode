@@ -24,7 +24,7 @@ docker-compose up -d
 
 echo ""
 echo "⏳ Waiting for services to be ready..."
-sleep 10
+sleep 15
 
 # Check service status
 echo ""
@@ -32,6 +32,20 @@ echo "========================================="
 echo "Service Status:"
 echo "========================================="
 docker-compose ps
+
+echo ""
+echo "🔍 Verifying services..."
+if nc -zv localhost 9876 2>&1 | grep -q "succeeded"; then
+    echo "✅ NameServer is reachable"
+else
+    echo "⚠️  NameServer may still be starting"
+fi
+
+if nc -zv localhost 10911 2>&1 | grep -q "succeeded"; then
+    echo "✅ Broker is reachable"
+else
+    echo "⚠️  Broker may still be starting"
+fi
 
 echo ""
 echo "========================================="

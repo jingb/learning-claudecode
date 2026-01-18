@@ -11,9 +11,9 @@ spring:
   #   password: task_pass
   #   driver-class-name: com.mysql.cj.jdbc.Driver
 
-# RocketMQ Configuration (Docker environment)
+# RocketMQ Configuration (Docker environment - app runs in container)
 rocketmq:
-  name-server: namesrv:9876
+  name-server: namesrv:9876  # Connect to Docker container by name
   producer:
     group: task-producer-group
   consumer:

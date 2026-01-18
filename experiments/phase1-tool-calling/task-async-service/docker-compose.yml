@@ -80,7 +80,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Spring Boot Application
+  # Spring Boot Application (rebuilds on code changes)
   app:
     build:
       context: .

@@ -8,6 +8,8 @@ spring:
 # RocketMQ Configuration
 rocketmq:
   name-server: localhost:9876
+  producer:
+    group: task-producer-group
   consumer:
     group: task-consumer-group
     topic: task-topic

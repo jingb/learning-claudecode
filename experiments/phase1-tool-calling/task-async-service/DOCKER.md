@@ -6,11 +6,11 @@
 
 ## 🎯 优势
 
-- ✅ **完全隔离**：所有服务运行在 Docker 容器中，不影响本机环境
-- ✅ **一键启动**：单个命令启动所有依赖（RocketMQ + MySQL）
-- ✅ **稳定复现**：任何人都可以运行相同的配置
-- ✅ **易于清理**：停止即可删除所有容器和数据
-- ✅ **包含管理界面**：RocketMQ Console 可视化管理
+- ✅ **依赖隔离**：RocketMQ + MySQL 运行在 Docker 中，不影响本机环境
+- ✅ **无需镜像**：应用使用本地 Java 运行，不拉取 Docker 镜像
+- ✅ **节省资源**：只运行必要的服务，不浪费流量
+- ✅ **一键启动**：单个命令启动完整环境
+- ✅ **易于调试**：应用在本地运行，方便调试和日志查看
 
 ---
 
@@ -37,17 +37,55 @@
 
 ### 启动步骤
 
-#### 1. 启动 Docker 环境
+#### 方式 A：一键启动所有服务（推荐）⭐
 
 ```bash
-# 方式 A：使用脚本（推荐）
+# 启动 Docker 服务 + Spring Boot 应用
+./run-all.sh
+```
+
+**优势**：
+- ✅ 一条命令启动完整环境
+- ✅ 自动检测是否需要重新编译
+- ✅ 应用在本地运行，使用本地 Java
+- ✅ 无需拉取任何 Docker 镜像
+
+---
+
+#### 方式 B：分步启动
+
+**步骤 1：启动 Docker 环境**
+
+```bash
+# 使用脚本（推荐）
 ./docker-start.sh
 
-# 方式 B：直接使用 docker-compose
+# 或直接使用 docker-compose
 docker-compose up -d
 ```
 
-#### 2. 查看服务状态
+**步骤 2：查看服务状态**
+
+```bash
+# 查看所有容器状态
+docker-compose ps
+
+# 查看日志
+docker-compose logs -f
+
+# 查看特定服务日志
+docker-compose logs -f broker
+```
+
+**步骤 3：运行应用**
+
+```bash
+# 使用 Maven
+mvn spring-boot:run -Dspring-boot.run.profiles=docker
+
+# 或使用打包好的 JAR
+java -jar target/task-async-service-1.0.0.jar --spring.profiles.active=docker
+```
 
 ```bash
 # 查看所有容器状态
