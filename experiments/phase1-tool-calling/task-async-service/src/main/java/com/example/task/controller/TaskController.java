@@ -11,13 +11,14 @@ import java.util.Map;
 
 /**
  * Task Controller
- * Provides two endpoints:
+ * Provides three endpoints:
  * 1. POST /tasks - Submit a task
  * 2. GET /tasks/{taskId} - Query task status
+ * 3. GET /health - Health check for Docker
  */
 @Slf4j
 @RestController
-@RequestMapping("/tasks")
+@RequestMapping
 @RequiredArgsConstructor
 public class TaskController {
 
@@ -35,7 +36,7 @@ public class TaskController {
      *   }
      * }
      */
-    @PostMapping
+    @PostMapping("/tasks")
     public ResponseEntity<TaskResponse> submitTask(@RequestBody TaskRequest request) {
         log.info("Received task submission: taskType={}", request.getTaskType());
 
@@ -56,7 +57,7 @@ public class TaskController {
     /**
      * Query task status by task ID
      */
-    @GetMapping("/{taskId}")
+    @GetMapping("/tasks/{taskId}")
     public ResponseEntity<TaskDetailResponse> getTask(@PathVariable String taskId) {
         log.info("Querying task: taskId={}", taskId);
 
@@ -77,6 +78,14 @@ public class TaskController {
                 .startedAt(task.getStartedAt())
                 .finishedAt(task.getFinishedAt())
                 .build());
+    }
+
+    /**
+     * Health check endpoint for Docker
+     */
+    @GetMapping("/health")
+    public ResponseEntity<Map<String, String>> health() {
+        return ResponseEntity.ok(Map.of("status", "UP"));
     }
 
     // Request DTO

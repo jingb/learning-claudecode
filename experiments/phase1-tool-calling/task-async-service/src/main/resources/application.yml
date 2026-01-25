@@ -24,3 +24,4 @@ task:
     max-concurrent-tasks: 10  # Max concurrent tasks (equals to consume-thread-max)
     timeout-minutes: 30
     retry-times: 3
+    duration-seconds: 10  # Simulated task execution duration for testing

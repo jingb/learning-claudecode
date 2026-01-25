@@ -30,6 +30,7 @@ task:
     max-concurrent-tasks: 10
     timeout-minutes: 30
     retry-times: 3
+    duration-seconds: 10  # Simulated task execution duration for testing
 
 # Logging
 logging:
